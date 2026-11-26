@@ -1,0 +1,8 @@
+﻿## Interface: 16001
+## Title: ForeverGPS |cffffd100Diagnóstico|r
+## Notes: Muestra qué datos de posición, orientación y distancia da el cliente dentro y fuera de mazmorras. /fgpsdiag
+## Author: ForeverGPS
+## Version: 0.3.0
+## SavedVariables: ForeverGPSDiagDB
+
+Diag.lua
