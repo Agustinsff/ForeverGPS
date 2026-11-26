@@ -57,6 +57,38 @@ local function describeAvailability()
 		has(C_Navigation and C_Navigation.GetDistance), has(GPS.Anchors))
 end
 
+-- Autochequeo: deja anotado (en SavedVariables) si en esta versión del juego se consigue posición,
+-- y avisa en el chat si no, para notar enseguida cuando un parche lo rompe.
+local HEALTH_WAIT = 20
+local warned = false
+
+local function recordHealth(ok, reason)
+	local version, build, _, interface = GetBuildInfo()
+	ForeverGPSDB.health = {
+		ok = ok, reason = reason, time = date("%Y-%m-%d %H:%M:%S"),
+		client = string.format("%s.%s", tostring(version), tostring(build)), interface = interface,
+		instance = L.instanceID,
+	}
+	if not ok and not warned then
+		warned = true
+		say("|cffff6060no consigo tu posición en esta mazmorra|r (" .. reason
+			.. "). Puede que un parche del juego lo haya roto. Cliente " .. ForeverGPSDB.health.client .. ".")
+	end
+end
+
+local function scheduleHealth(instanceID, attempt)
+	C_Timer.After(HEALTH_WAIT, function()
+		if not L.running or L.instanceID ~= instanceID then return end
+		if L.Get() then
+			recordHealth(true, "posición fijada")
+		elseif InCombatLockdown() and (attempt or 1) < 6 then
+			scheduleHealth(instanceID, (attempt or 1) + 1) -- en combate la distancia puede estar oculta: se reintenta
+		else
+			recordHealth(false, L.status or ("sin posición tras " .. HEALTH_WAIT * (attempt or 1) .. " s"))
+		end
+	end)
+end
+
 local function refresh()
 	if ForeverGPSDB.disabled then
 		L.Stop()
@@ -66,13 +98,17 @@ local function refresh()
 	local id = currentInstance()
 	note(string.format("zona: instancia=%s tipo=%s id=%s", tostring(safe(inInstance)), tostring(safe(kind)), tostring(id)))
 	if id then
+		local wasRunning = L.running and L.instanceID == id
 		local ok, started = pcall(L.Start, id, dungeonCenter(id))
 		if ok and started then
-			note("localizador iniciado con " .. #L.anchors .. " anclas")
+			if not wasRunning then
+				note("localizador iniciado con " .. #L.anchors .. " anclas")
+				scheduleHealth(id)
+			end
 		else
 			local why = ok and describeAvailability() or ("error: " .. tostring(started))
 			note("no se pudo iniciar: " .. why)
-			say("no se pudo iniciar en esta instancia: " .. why)
+			recordHealth(false, "no se pudo iniciar: " .. why)
 		end
 	else
 		L.Stop()

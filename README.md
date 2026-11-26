@@ -44,6 +44,9 @@ En las pruebas dentro de Ragefire Chasm el error medio del cálculo fue de unas 
   disponible dentro de instancias.
 - El comportamiento en combate todavía no está probado.
 
+Si a los 20 segundos de entrar a una mazmorra no consigue posición, el addon avisa en el chat:
+es la señal de que un parche del juego lo rompió.
+
 ## Contenido del repositorio
 
 - `ForeverGPS/` — el addon.

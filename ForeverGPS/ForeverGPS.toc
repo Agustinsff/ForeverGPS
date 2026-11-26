@@ -2,7 +2,7 @@
 ## Title: ForeverGPS
 ## Notes: Tu posición dentro de las mazmorras, calculada por trilateración con los puntos de vuelo. Se muestra en el mapa de ForeverDungeonRoutes. /fgps
 ## Author: ForeverGPS
-## Version: 0.2.0
+## Version: 0.2.1
 ## OptionalDeps: ForeverDungeonRoutes
 ## SavedVariables: ForeverGPSDB
 
